@@ -151,3 +151,27 @@ class TestApplyOverrides:
     def test_no_override_returns_false(self):
         ctx = context(quiet_mode_active=True)
         assert SilenceGate().apply_silence_overrides(ctx, False, "", 0) == (False, "")
+
+
+class TestRespectDefer:
+    def test_long_silence_cannot_override_defer(self):
+        gate = SilenceGate(allow_silence_override=False)
+        ctx = context(last_sent_ts=0, last_attempt_ts=0)
+        assert not gate.is_override_allowed(ctx)
+        assert gate.should_force_send(ctx) == (False, "")
+        assert gate.apply_silence_overrides(ctx, False, "later", 0) == (False, "later")
+
+    def test_no_send_timeout_still_defers_after_long_silence(self):
+        gate = SilenceGate(allow_silence_override=False)
+        ctx = context(last_sent_ts=0, last_attempt_ts=0, latest_user_signal_ts=0)
+        assert gate.should_force_send(ctx, non_response_count=2) == (False, "")
+
+    def test_explicit_send_remains_intact(self):
+        gate = SilenceGate(allow_silence_override=False)
+        assert gate.apply_silence_overrides(context(), True, "reminder", 0) == (True, "reminder")
+
+    def test_wait_interval_defaults_are_exported(self):
+        from autarkia_cadence import tuning
+        assert {"QUESTION_PENDING_SECONDS", "REMINDER_QUESTION_YIELD_SECONDS"} <= set(tuning.__all__)
+        assert tuning.QUESTION_PENDING_SECONDS == 1800
+        assert tuning.REMINDER_QUESTION_YIELD_SECONDS == 300

@@ -25,6 +25,10 @@ LONG_SILENCE_THRESHOLD_SECONDS = 1800
 RECENT_HISTORY_LIMIT = 8
 RECENT_HISTORY_CONTENT_MAX_CHARS = 180
 RECENT_HISTORY_MAX_AGE_SECONDS = 24 * 3600
+# Suggested window and retry delay for a routine reminder that would interrupt
+# an unanswered question. The caller decides whether the reminder is eligible.
+QUESTION_PENDING_SECONDS = 1800
+REMINDER_QUESTION_YIELD_SECONDS = 300
 USER_MESSAGE_MAX_AGE_SECONDS = 300
 
 # -- non-response backoff ---------------------------------------------------

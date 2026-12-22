@@ -139,6 +139,8 @@ policy["allow_send"]  # 晚安后 10–30 分钟的第一次探测
 | `ScheduleConfigLoader` | `autarkia_cadence.schedule_config` | 下发时间表 + 静默时段 |
 | `parse_hhmm`、`is_in_range_minutes` | `autarkia_cadence.windows` | 支持跨零点的时钟窗口 |
 
+默认保持原有的长沉默兜底。若自主联系已经决定暂缓，不希望仅因沉默而改为发送，可使用 `SilenceGate(allow_silence_override=False)`；这不取消调用方另外安排的到期提醒。
+
 推迟原因（`reason`）：`cadence_no_intent`、`formal_focus_session_active`、`last_proactive_unanswered`、`cadence_global_cooldown`、`cadence_question_cooldown`、`cadence_same_topic_group`。
 
 ### 设计说明
@@ -277,6 +279,8 @@ policy["allow_send"]  # first probe 10-30 minutes after goodnight
 | `SleepPolicy` | `autarkia_cadence.sleep` | goodnight probes, focus low-disturb |
 | `ScheduleConfigLoader` | `autarkia_cadence.schedule_config` | push schedule + quiet hours |
 | `parse_hhmm`, `is_in_range_minutes` | `autarkia_cadence.windows` | clock windows with midnight wrap |
+
+The default keeps the original long-silence fallback. To respect a deferred autonomous contact regardless of elapsed time, use `SilenceGate(allow_silence_override=False)`. This does not cancel a separately scheduled reminder.
 
 #### Defer reasons
 

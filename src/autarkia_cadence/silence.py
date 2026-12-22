@@ -81,12 +81,22 @@ class SilenceContext:
 
 
 class SilenceGate:
-    """Rules that may force a send despite a ``should_send=False`` decision."""
+    """Handle a deferred decision without forcing every caller onto one policy.
+
+    The default preserves the original library policy. Pass
+    ``allow_silence_override=False`` when a deferred autonomous contact must
+    stay deferred; explicitly scheduled reminders are handled separately.
+    """
+
+    def __init__(self, *, allow_silence_override: bool = True) -> None:
+        self._allow_silence_override = allow_silence_override
 
     def is_override_allowed(
         self, ctx: SilenceContext, has_non_response_pressure: bool = False
     ) -> bool:
         """Common conditions shared by all overrides."""
+        if not self._allow_silence_override:
+            return False
         if ctx.quiet_mode_active or ctx.sleep_session_active:
             return False
         if ctx.reduced_mode_active:
@@ -116,6 +126,8 @@ class SilenceGate:
         When the user has already ignored messages, the required silence
         duration grows so the gate does not fight the unanswered suppression.
         """
+        if not self._allow_silence_override:
+            return False, ""
         has_non_response_pressure = non_response_count > 0
 
         if has_non_response_pressure:
